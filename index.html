@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Secret Santa 2026</title>
+<title>White Elephant 2026</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
 <style>
   :root { --green:#0f3d2e; --green2:#16553f; --red:#c8323c; --cream:#fbf6ec; --gold:#e3b75b; }
@@ -45,7 +45,7 @@
 <div class="snow" id="snow"></div>
 <main class="card">
   <div class="bow">🎁</div>
-  <h1>Secret Santa</h1>
+  <h1>White Elephant</h1>
   <p class="sub">Christmas 2026</p>
 
   <form id="form">
@@ -55,20 +55,20 @@
     </select>
     <label for="pin">Your PIN</label>
     <input id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••" required>
-    <button id="go" type="submit">Reveal my person</button>
+    <button id="go" type="submit">Reveal my number</button>
     <div class="err" id="err"></div>
   </form>
 
   <div class="reveal" id="reveal">
-    <div class="to">You're buying a gift for</div>
+    <div class="to">Your pick number is</div>
     <div class="who" id="who"></div>
-    <p>Keep it secret. 🤫</p>
+    <p>Bring one wrapped gift. When your number's up, open a new gift or steal one that's already been opened. 😈</p>
     <button class="link" id="hide">Hide</button>
   </div>
 </main>
 
 <script>
-const DATA = {"Josiah":{"s":"6TCew0oqGYVS+F8nZ1r8ww==","i":"BBSzId6lVdKDFkx/","c":"DCu4DbTD7gDR607O3vSxEG2WwSWGNQ0h+w=="},"Archie":{"s":"bOQuG7u+/z1mCyhBW6hOag==","i":"4mF9OqOYLQm338e9","c":"gRBQcSpVM1j6hbLHYlkFi5/2UFq77g=="},"Christian":{"s":"puDKKVfHqw813iGR6QM4cg==","i":"zltDSiyxvP2pXun8","c":"3D3yPzmPTb/OAXTAm06WWY4ytOU="},"Andrew":{"s":"7jDDrI5e/qwQDzClRz7hBg==","i":"QnOaQsotwpvgGy7P","c":"1CmzTFF/TCCZ7qmeLuPt80jnfXZh+A=="},"Evan":{"s":"lc52+zCC/IxKK2qUXZCgDQ==","i":"tYapg30rAlh/kLYh","c":"cUpH/5gGGqmw9xs3vWYYLGlO6Yp9FQ=="}};
+const DATA = {"Josiah":{"s":"yH9IIR0TBsCKV/SweM4/cQ==","i":"+AQp6JKpMoI6s6IV","c":"VIBtdRU+bfnn4+spXE5s/qg="},"Archie":{"s":"Cw0hWrqxx2PPnswkWBO3Jw==","i":"TJQiEeLVbhsX5X6n","c":"1H/2bqxkzqEuAdYAQhJ7dUk="},"Christian":{"s":"5itKazhubOj2zvWNjfG2ag==","i":"1c/Ly8R+5fixYyow","c":"adqUCf0iM7b6BOYFmPNJGTQ="},"Andrew":{"s":"eZUcanLr4A+y07QE8NHIPg==","i":"HcWBXlS6JB2ccyUe","c":"fpC625tC/EesT2KWMpvp7k0="},"Evan":{"s":"s/f24kVN2KytPZq6iQUgug==","i":"8uctwsDCU/lWDpUJ","c":"bLmlet24c5qKYK8uOZWbtIY="}};
 const $ = id => document.getElementById(id);
 const sel = $('name');
 Object.keys(DATA).forEach(n => sel.add(new Option(n, n)));
@@ -91,13 +91,13 @@ $('form').addEventListener('submit', async e => {
   if (!/^\d{4}$/.test(pin)) { $('err').textContent = 'Your PIN is 4 digits.'; return; }
   $('go').disabled = true; $('go').textContent = 'Checking…';
   try {
-    $('who').textContent = await unlock(name, pin);
+    $('who').textContent = '#' + await unlock(name, pin) + ' of 5';
     $('form').style.display = 'none';
     $('reveal').style.display = 'block';
   } catch {
     $('err').textContent = "That PIN doesn't match. Try again.";
   }
-  $('go').disabled = false; $('go').textContent = 'Reveal my person';
+  $('go').disabled = false; $('go').textContent = 'Reveal my number';
 });
 
 $('hide').addEventListener('click', () => {
