@@ -107,11 +107,10 @@ $('hide').addEventListener('click', () => {
 });
 
 const snow = $('snow');
-const STAR = 'evan2';
-const FACES = Object.entries({ josiah:6, archie:5, christian:5, andrew:6, evan:5 }).flatMap(([n, c]) => Array.from({ length: c }, (_, k) => n + (k + 1))).concat([STAR, STAR]);
+const FACES = Object.entries({ josiah:6, archie:5, christian:5, andrew:6, evan:5 }).flatMap(([n, c]) => Array.from({ length: c }, (_, k) => n + (k + 1)));
 for (let i = FACES.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [FACES[i], FACES[j]] = [FACES[j], FACES[i]]; }
 for (let i = 0; i < FACES.length; i++) {
-  const f = document.createElement('div'), img = new Image(), size = FACES[i] === STAR ? 100 + Math.random() * 20 : 54 + Math.random() * 30;
+  const f = document.createElement('div'), img = new Image(), size = 54 + Math.random() * 30;
   img.src = 'faces/' + FACES[i] + '.png'; img.alt = '';
   f.className = 'flake'; f.appendChild(img);
   f.style.left = (Math.random() * 100) + 'vw';
