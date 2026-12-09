@@ -12,9 +12,9 @@
     font-family: Georgia, "Times New Roman", serif; color:var(--cream);
     background: radial-gradient(ellipse at top, var(--green2), var(--green) 70%); overflow-x:hidden; }
   .snow { position:fixed; inset:0; pointer-events:none; }
-  .flake { position:absolute; top:-90px; animation: fall linear infinite; will-change: transform; }
+  .flake { position:absolute; top:-170px; animation: fall linear infinite; will-change: transform; }
   .flake img { display:block; width:100%; height:100%; filter: drop-shadow(0 3px 6px rgba(0,0,0,.35)); animation: wobble ease-in-out infinite alternate; }
-  @keyframes fall { to { transform: translateY(calc(100vh + 120px)) rotate(var(--spin, 360deg)); } }
+  @keyframes fall { to { transform: translateY(calc(100vh + 200px)) rotate(var(--spin, 360deg)); } }
   @keyframes wobble { from { transform: translateX(-14px); } to { transform: translateX(14px); } }
   .card { position:relative; width:min(92vw,400px); background:var(--cream); color:#2b2b2b;
     border-radius:18px; padding:34px 28px 30px; box-shadow:0 20px 60px rgba(0,0,0,.35); text-align:center; }
@@ -107,10 +107,11 @@ $('hide').addEventListener('click', () => {
 });
 
 const snow = $('snow');
-const FACES = Object.entries({ josiah:6, archie:6, christian:5, andrew:6, evan:5 }).flatMap(([n, c]) => Array.from({ length: c }, (_, k) => n + (k + 1)));
+const BIG = { christian1: 150 };
+const FACES = Object.entries({ josiah:6, archie:6, christian:6, andrew:6, evan:5 }).flatMap(([n, c]) => Array.from({ length: c }, (_, k) => n + (k + 1)));
 for (let i = FACES.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [FACES[i], FACES[j]] = [FACES[j], FACES[i]]; }
 for (let i = 0; i < FACES.length; i++) {
-  const f = document.createElement('div'), img = new Image(), size = 54 + Math.random() * 30;
+  const f = document.createElement('div'), img = new Image(), size = BIG[FACES[i]] || 54 + Math.random() * 30;
   img.src = 'faces/' + FACES[i] + '.png'; img.alt = '';
   f.className = 'flake'; f.appendChild(img);
   f.style.left = (Math.random() * 100) + 'vw';
