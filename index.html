@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secret Santa 2026</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<style>
+  :root { --green:#0f3d2e; --green2:#16553f; --red:#c8323c; --cream:#fbf6ec; --gold:#e3b75b; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+    font-family: Georgia, "Times New Roman", serif; color:var(--cream);
+    background: radial-gradient(ellipse at top, var(--green2), var(--green) 70%); overflow-x:hidden; }
+  .snow { position:fixed; inset:0; pointer-events:none; }
+  .flake { position:absolute; top:-10px; color:#fff; opacity:.7; animation: fall linear infinite; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+  .card { position:relative; width:min(92vw,400px); background:var(--cream); color:#2b2b2b;
+    border-radius:18px; padding:34px 28px 30px; box-shadow:0 20px 60px rgba(0,0,0,.35); text-align:center; }
+  .card::before { content:""; position:absolute; inset:0; border-radius:18px; border:3px solid var(--red);
+    margin:8px; pointer-events:none; opacity:.25; }
+  .bow { font-size:44px; margin-top:-62px; filter: drop-shadow(0 4px 6px rgba(0,0,0,.25)); }
+  h1 { margin:6px 0 4px; font-size:30px; color:var(--red); letter-spacing:.5px; }
+  .sub { margin:0 0 22px; color:#666; font-style:italic; }
+  label { display:block; text-align:left; font: 600 13px system-ui, sans-serif; color:#555; margin:12px 0 6px; text-transform:uppercase; letter-spacing:.8px; }
+  select, input { width:100%; padding:12px 14px; font-size:17px; border:1.5px solid #d8cfbd; border-radius:10px; background:#fff; font-family:system-ui, sans-serif; }
+  select:focus, input:focus { outline:none; border-color:var(--green2); }
+  input { letter-spacing:8px; text-align:center; }
+  button { margin-top:20px; width:100%; padding:14px; font: 600 17px system-ui, sans-serif; color:#fff;
+    background:var(--red); border:none; border-radius:10px; cursor:pointer; transition:transform .1s, background .2s; }
+  button:hover { background:#b02a33; } button:active { transform:scale(.98); }
+  button:disabled { opacity:.6; cursor:default; }
+  .err { color:var(--red); font: 14px system-ui, sans-serif; min-height:20px; margin-top:12px; }
+  .reveal { display:none; }
+  .reveal .to { font: 600 13px system-ui, sans-serif; text-transform:uppercase; letter-spacing:1.5px; color:#777; margin-top:6px; }
+  .reveal .who { font-size:46px; color:var(--green); margin:8px 0 6px; animation: pop .6s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes pop { from { transform:scale(.3); opacity:0; } }
+  .reveal p { color:#666; font-style:italic; margin:4px 0 0; }
+  .link { background:none; color:#888; font:14px system-ui, sans-serif; margin-top:18px; text-decoration:underline; padding:4px; width:auto; }
+  .link:hover { background:none; color:#555; }
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<main class="card">
+  <div class="bow">🎁</div>
+  <h1>Secret Santa</h1>
+  <p class="sub">Christmas 2026</p>
+
+  <form id="form">
+    <label for="name">Who are you?</label>
+    <select id="name" required>
+      <option value="" disabled selected>Pick your name</option>
+    </select>
+    <label for="pin">Your PIN</label>
+    <input id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••" required>
+    <button id="go" type="submit">Reveal my person</button>
+    <div class="err" id="err"></div>
+  </form>
+
+  <div class="reveal" id="reveal">
+    <div class="to">You're buying a gift for</div>
+    <div class="who" id="who"></div>
+    <p>Keep it secret. 🤫</p>
+    <button class="link" id="hide">Hide</button>
+  </div>
+</main>
+
+<script>
+const DATA = {"Josiah":{"s":"PJdv1PC5YPnqUpd3CvUqgA==","i":"91Dxu63jvi+JP84B","c":"/Z42WKg3xRF6/paiZM4auRRTxr/IF9Ujeg=="},"Archie":{"s":"q9jIoIx3LOf/0IZxY/q9gg==","i":"aLd91KHj1ERhxi1g","c":"QDFK018qY7jLKnhPh0YmrJ/noeBbpA=="},"Christian":{"s":"3KEEvcHCX58mB0QSHg/WAA==","i":"852flRQ0FrLyKkrU","c":"yViNmJ1UVh4Zwdhbivr50Kk60lc="},"Andrew":{"s":"SVYZ2/ca1IGDfvlxEnsuLQ==","i":"jUHLOtjI4rTiGBn3","c":"zujYQEdhr/SYOHNwIBTola+a8Zr2jA=="},"Evan":{"s":"Ban9et7EXs6vIPUX9N7nqw==","i":"CrwnPTgkZl4aGwC4","c":"/Qd4wrIp5rho+7bCvtTkFwGrpFt2+A=="}};
+const $ = id => document.getElementById(id);
+const sel = $('name');
+Object.keys(DATA).forEach(n => sel.add(new Option(n, n)));
+
+const unb64 = s => Uint8Array.from(atob(s), ch => ch.charCodeAt(0));
+async function unlock(name, pin) {
+  const d = DATA[name], enc = new TextEncoder();
+  const base = await crypto.subtle.importKey('raw', enc.encode(name.toLowerCase() + ':' + pin), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name:'PBKDF2', salt:unb64(d.s), iterations:250000, hash:'SHA-256' },
+    base, { name:'AES-GCM', length:256 }, false, ['decrypt']);
+  const pt = await crypto.subtle.decrypt({ name:'AES-GCM', iv:unb64(d.i) }, key, unb64(d.c));
+  return new TextDecoder().decode(pt);
+}
+
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = sel.value, pin = $('pin').value.trim();
+  $('err').textContent = '';
+  if (!name) { $('err').textContent = 'Pick your name first.'; return; }
+  if (!/^\d{4}$/.test(pin)) { $('err').textContent = 'Your PIN is 4 digits.'; return; }
+  $('go').disabled = true; $('go').textContent = 'Checking…';
+  try {
+    $('who').textContent = await unlock(name, pin);
+    $('form').style.display = 'none';
+    $('reveal').style.display = 'block';
+  } catch {
+    $('err').textContent = "That PIN doesn't match. Try again.";
+  }
+  $('go').disabled = false; $('go').textContent = 'Reveal my person';
+});
+
+$('hide').addEventListener('click', () => {
+  $('reveal').style.display = 'none';
+  $('form').style.display = 'block';
+  $('pin').value = ''; sel.selectedIndex = 0;
+});
+
+const snow = $('snow');
+for (let i = 0; i < 40; i++) {
+  const f = document.createElement('div');
+  f.className = 'flake'; f.textContent = '❄';
+  f.style.left = Math.random() * 100 + 'vw';
+  f.style.fontSize = (8 + Math.random() * 14) + 'px';
+  f.style.animationDuration = (8 + Math.random() * 12) + 's';
+  f.style.animationDelay = (-Math.random() * 20) + 's';
+  snow.appendChild(f);
+}
+</script>
+</body>
+</html>
