@@ -12,10 +12,10 @@
     font-family: Georgia, "Times New Roman", serif; color:var(--cream);
     background: radial-gradient(ellipse at top, var(--green2), var(--green) 70%); overflow-x:hidden; }
   .snow { position:fixed; inset:0; pointer-events:none; }
-  .flake { position:absolute; top:-170px; animation: fall linear infinite; will-change: transform; }
+  .flake { position:absolute; top:-130px; animation: fall linear infinite; will-change: transform; }
   .flake img { display:block; width:100%; height:100%; filter: drop-shadow(0 3px 6px rgba(0,0,0,.35)); animation: wobble ease-in-out infinite alternate; }
-  @keyframes fall { to { transform: translateY(calc(100vh + 200px)) rotate(var(--spin, 360deg)); } }
-  @keyframes wobble { from { transform: translateX(-14px); } to { transform: translateX(14px); } }
+  @keyframes fall { to { transform: translateY(calc(100vh + 160px)) rotate(var(--spin, 360deg)); } }
+  @keyframes wobble { from { transform: translateX(calc(-1 * var(--sway, 14px))); } to { transform: translateX(var(--sway, 14px)); } }
   .card { position:relative; width:min(92vw,400px); background:var(--cream); color:#2b2b2b;
     border-radius:18px; padding:34px 28px 30px; box-shadow:0 20px 60px rgba(0,0,0,.35); text-align:center; }
   .card::before { content:""; position:absolute; inset:0; border-radius:18px; border:3px solid var(--red);
@@ -110,18 +110,26 @@ const snow = $('snow');
 const BIG = { christian1: 110 };
 const FACES = Object.entries({ josiah:6, archie:6, christian:6, andrew:6, evan:5 }).flatMap(([n, c]) => Array.from({ length: c }, (_, k) => n + (k + 1)));
 for (let i = FACES.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [FACES[i], FACES[j]] = [FACES[j], FACES[i]]; }
-for (let i = 0; i < FACES.length; i++) {
-  const f = document.createElement('div'), img = new Image(), size = BIG[FACES[i]] || 54 + Math.random() * 30;
-  img.src = 'faces/' + FACES[i] + '.png'; img.alt = '';
-  f.className = 'flake'; f.appendChild(img);
+// Every fall gets a fresh position, size, speed, spin and sway, plus a random pause, so the pattern never loops.
+function launch(f, first) {
+  const name = f.dataset.face, img = f.firstChild;
+  const dur = BIG[name] ? 28 + Math.random() * 8 : 9 + Math.random() * 14;
+  f.style.animation = 'none'; void f.offsetWidth;
   f.style.left = (Math.random() * 100) + 'vw';
-  f.style.width = f.style.height = size + 'px';
+  f.style.width = f.style.height = (BIG[name] || 54 + Math.random() * 30) + 'px';
   f.style.opacity = 0.8 + Math.random() * 0.2;
-  f.style.setProperty('--spin', (Math.random() < .5 ? -1 : 1) * (180 + Math.random() * 360) + 'deg');
-  f.style.animationDuration = (BIG[FACES[i]] ? 30 : 9 + Math.random() * 12) + 's';
-  f.style.animationDelay = (-Math.random() * 21) + 's';
-  img.style.animationDuration = (1.5 + Math.random() * 2) + 's';
+  f.style.setProperty('--spin', (Math.random() < .5 ? -1 : 1) * (120 + Math.random() * 480) + 'deg');
+  img.style.setProperty('--sway', (6 + Math.random() * 22) + 'px');
+  img.style.animationDuration = (1.2 + Math.random() * 2.5) + 's';
+  f.style.animation = `fall ${dur}s linear ${first ? -Math.random() * dur : Math.random() * 8}s 1 both`;
+}
+for (const name of FACES) {
+  const f = document.createElement('div'), img = new Image();
+  img.src = 'faces/' + name + '.png'; img.alt = '';
+  f.className = 'flake'; f.dataset.face = name; f.appendChild(img);
+  f.addEventListener('animationend', e => { if (e.target === f) launch(f, false); });
   snow.appendChild(f);
+  launch(f, true);
 }
 </script>
 </body>
